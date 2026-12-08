@@ -1,52 +1,103 @@
 // admin.js — Najar Glass House Industries (Muzzamil Maqbool's Admin Panel)
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+let supabaseClient = null;
 const loginBox = document.getElementById("admin-login-box");
 const dashboard = document.getElementById("admin-dashboard");
 const errorBox = document.getElementById("admin-error");
 const userEmailLabel = document.getElementById("admin-user-email");
+const googleBtn = document.getElementById("google-login-btn");
 
 let categoriesList = [];
 let categoriesLookup = {};
 
 function showError(msg) {
+  if (!errorBox) return;
   errorBox.textContent = msg;
   errorBox.style.display = "block";
 }
 
 function clearError() {
+  if (!errorBox) return;
   errorBox.textContent = "";
   errorBox.style.display = "none";
 }
 
+function initSupabase() {
+  if (!window.supabase) {
+    showError("Supabase library failed to load. Check your internet connection and refresh.");
+    return false;
+  }
+  if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") {
+    showError("config.js is missing or not loaded properly.");
+    return false;
+  }
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return true;
+}
+
 // 1. Google Sign-In Trigger
-document.getElementById("google-login-btn").addEventListener("click", async () => {
-  clearError();
-  const redirectUrl = window.location.origin + window.location.pathname;
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: redirectUrl,
-      queryParams: {
-        prompt: "select_account"
+if (googleBtn) {
+  googleBtn.addEventListener("click", async () => {
+    clearError();
+    if (!supabaseClient && !initSupabase()) return;
+
+    const btnText = googleBtn.querySelector("span");
+    const originalText = btnText ? btnText.textContent : "";
+    googleBtn.disabled = true;
+    if (btnText) btnText.textContent = "Connecting to Google...";
+
+    try {
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectUrl,
+          queryParams: {
+            prompt: "select_account"
+          }
+        }
+      });
+
+      if (error) {
+        showError("Sign-in error: " + error.message);
+        googleBtn.disabled = false;
+        if (btnText) btnText.textContent = originalText;
+        return;
       }
+
+      if (data && data.url) {
+        window.location.assign(data.url);
+      } else {
+        showError("No redirect URL returned from Supabase. Verify Google Provider is enabled in Supabase.");
+        googleBtn.disabled = false;
+        if (btnText) btnText.textContent = originalText;
+      }
+    } catch (err) {
+      showError("Unexpected error: " + (err.message || err));
+      googleBtn.disabled = false;
+      if (btnText) btnText.textContent = originalText;
     }
   });
-  if (error) {
-    showError("Sign-in failed: " + error.message);
-  }
-});
+}
 
 // 2. Sign Out
-document.getElementById("logout-btn").addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  window.location.reload();
-});
+const logoutBtn = document.getElementById("logout-btn");
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    window.location.reload();
+  });
+}
 
 // 3. Check Auth Session & Verify Allowed Google Accounts
 async function checkAdminAccess() {
-  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!supabaseClient && !initSupabase()) return;
+
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    showError("Session error: " + error.message);
+    return;
+  }
 
   if (!session || !session.user) {
     loginBox.style.display = "block";
@@ -67,7 +118,6 @@ async function checkAdminAccess() {
     return;
   }
 
-  // Authorized Admin
   clearError();
   loginBox.style.display = "none";
   dashboard.style.display = "flex";
@@ -75,10 +125,6 @@ async function checkAdminAccess() {
 
   await loadAdminData();
 }
-
-supabaseClient.auth.onAuthStateChange((_event, _session) => {
-  checkAdminAccess();
-});
 
 // 4. Load Categories & Products
 async function loadAdminData() {
@@ -188,7 +234,6 @@ document.getElementById("product-form").addEventListener("submit", async (e) => 
   btn.textContent = "Uploading...";
 
   try {
-    // Upload image to Supabase Storage
     const { error: uploadErr } = await supabaseClient.storage
       .from("product-images")
       .upload(fileName, file, { cacheControl: "3600", upsert: false });
@@ -201,7 +246,6 @@ document.getElementById("product-form").addEventListener("submit", async (e) => 
 
     const imageUrl = publicUrlData.publicUrl;
 
-    // Insert product record
     const { error: insertErr } = await supabaseClient.from("products").insert([
       {
         category_id: categoryId,
@@ -214,7 +258,6 @@ document.getElementById("product-form").addEventListener("submit", async (e) => 
 
     if (insertErr) throw insertErr;
 
-    // Reset form
     document.getElementById("product-form").reset();
     await loadAdminData();
   } catch (err) {
@@ -263,7 +306,6 @@ window.deleteProduct = async function (id, imageUrl) {
     return;
   }
 
-  // Also clean up image file from Supabase Storage
   try {
     const fileName = imageUrl.split("/product-images/")[1];
     if (fileName) {
@@ -283,5 +325,10 @@ function escapeHtml(str) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  checkAdminAccess();
+  if (initSupabase()) {
+    supabaseClient.auth.onAuthStateChange((_event, _session) => {
+      checkAdminAccess();
+    });
+    checkAdminAccess();
+  }
 });

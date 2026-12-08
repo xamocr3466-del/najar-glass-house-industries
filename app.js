@@ -71,7 +71,7 @@ function initPreloaderAndScroll() {
   });
 }
 
-// 3. Hero Interactive 3D Floating Glass & Mirror Panes
+// 3. Hero Interactive 3D Floating Glass & Mirror Panes (Responsive Desktop + Mobile/Tablet)
 function initHero3D() {
   const canvas = document.getElementById("hero-canvas");
   if (!canvas || !window.THREE) return;
@@ -97,7 +97,6 @@ function initHero3D() {
   scene.add(warmRimLight);
 
   const group = new THREE.Group();
-  group.position.x = window.innerWidth > 900 ? 2.1 : 0;
   scene.add(group);
 
   // Main Tinted Architectural Glass Sheet
@@ -146,6 +145,20 @@ function initHero3D() {
   bluePane.rotation.y = 0.2;
   group.add(bluePane);
 
+  let baseY = 0;
+  function updateHero3DLayout() {
+    if (window.innerWidth > 900) {
+      group.position.set(2.1, 0, 0);
+      group.scale.set(1, 1, 1);
+      baseY = 0;
+    } else {
+      group.position.set(0, -1.6, -1.6);
+      group.scale.set(0.68, 0.68, 0.68);
+      baseY = -1.6;
+    }
+  }
+  updateHero3DLayout();
+
   let mouseX = 0;
   let mouseY = 0;
   window.addEventListener("mousemove", (e) => {
@@ -157,7 +170,7 @@ function initHero3D() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-    group.position.x = window.innerWidth > 900 ? 2.1 : 0;
+    updateHero3DLayout();
   });
 
   const clock = new THREE.Clock();
@@ -166,7 +179,7 @@ function initHero3D() {
     const t = clock.getElapsedTime();
     group.rotation.y += (mouseX + Math.sin(t * 0.6) * 0.18 - group.rotation.y) * 0.05;
     group.rotation.x += (-mouseY + Math.cos(t * 0.5) * 0.1 - group.rotation.x) * 0.05;
-    group.position.y = Math.sin(t * 1.1) * 0.14;
+    group.position.y = baseY + Math.sin(t * 1.1) * 0.14;
     renderer.render(scene, camera);
   }
   animate();
