@@ -6,18 +6,19 @@
   <title>Admin Panel | Najar Glass House Industries</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="admin-body">
 
-  <!-- Admin Google Sign-In Gate -->
-  <div class="admin-login-box" id="admin-login-box">
-    <div class="brand-mark" style="margin: 0 auto 1.25rem; width: 46px; height: 46px; font-size: 1.1rem;">NG</div>
+  <!-- Google Sign-In Gate (Muzzamil Maqbool Only) -->
+  <div id="admin-login-box" class="admin-login-box">
+    <span class="brand-monogram" style="margin: 0 auto 1rem;">NG</span>
     <h1>Najar Glass House Admin</h1>
-    <p>Sign in with <strong>MUZZAMIL MAQBOOL's</strong> Google Account to manage store categories and products.</p>
+    <p>Sign in with <strong>MUZZAMIL MAQBOOL</strong>'s Google Account to upload or manage glass &amp; mirror products.</p>
 
-    <button type="button" class="google-signin-btn" id="google-login-btn">
+    <button type="button" id="google-login-btn" class="google-signin-btn">
       <svg width="20" height="20" viewBox="0 0 48 48">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -27,58 +28,55 @@
       <span>Sign in with MUZZAMIL MAQBOOL's Google Account</span>
     </button>
 
-    <div class="admin-error" id="admin-error"></div>
+    <div id="admin-error" class="admin-error"></div>
 
     <div style="margin-top: 1.5rem;">
-      <a href="index.html" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none;">&larr; Back to Store Website</a>
+      <a href="index.html" class="back-store-link">← Back to Store Website</a>
     </div>
   </div>
 
   <!-- Authenticated Admin Dashboard -->
-  <div class="admin-dashboard" id="admin-dashboard">
+  <div id="admin-dashboard" class="admin-dashboard">
     <div class="admin-topbar">
       <div>
-        <strong style="font-size: 1.1rem;">Najar Glass House — Store Manager</strong>
-        <div id="admin-user-email" style="font-size: 0.82rem; color: var(--accent-ice); margin-top: 0.2rem;"></div>
+        <h2 style="font-size: 1.25rem; color: var(--teal-deep);">Najar Glass House — Product Manager</h2>
+        <span id="admin-user-email" style="font-size: 0.85rem; color: var(--text-muted);"></span>
       </div>
       <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <a href="index.html" class="btn-glass" style="padding: 0.55rem 1.1rem; font-size: 0.85rem;">View Live Store</a>
-        <button type="button" id="logout-btn" class="btn-glass" style="padding: 0.55rem 1.1rem; font-size: 0.85rem; border-color: rgba(239,68,68,0.4); color: #fca5a5;">Sign Out</button>
+        <a href="index.html" class="btn-outline-teal">View Live Store</a>
+        <button type="button" id="logout-btn" class="btn-outline-danger">Sign Out</button>
       </div>
     </div>
 
     <div class="admin-grid">
-      <!-- Manage Categories -->
+      <!-- Add New Product (1 to 5 Images + Description Only) -->
       <div class="admin-card">
-        <h2>1. Manage Categories</h2>
-        <form id="category-form">
-          <div class="form-group">
-            <label for="cat-name-input">New Category Name (e.g., Blue Glasses, Mirrors, Window Beads)</label>
-            <input type="text" id="cat-name-input" placeholder="Enter category name..." required />
-          </div>
-          <button type="submit" class="btn-primary" style="width: 100%;">+ Create Category</button>
-        </form>
-
-        <div style="margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted);">
-          Active Categories (Note: "All" appears automatically on the website):
-        </div>
-        <div class="pill-list" id="admin-categories-list"></div>
-      </div>
-
-      <!-- Add New Product -->
-      <div class="admin-card">
-        <h2>2. Add New Product</h2>
+        <h2>Add New Glass / Mirror Product</h2>
         <form id="product-form">
           <div class="form-group">
-            <label for="prod-category-select">Select Category *</label>
-            <select id="prod-category-select" required>
-              <option value="">-- Choose a category first --</option>
-            </select>
+            <label for="prod-images-input">Product Photos * (Select 1 to 5 images — at least 1 required)</label>
+            <input type="file" id="prod-images-input" accept="image/*" multiple required />
+            <small id="image-count-hint" style="color: var(--text-muted); font-size: 0.8rem;">You can select up to 5 photos for this product.</small>
           </div>
 
           <div class="form-group">
-            <label for="prod-image-input">Product Image (1 Photo Required) *</label>
-            <input type="file" id="prod-image-input" accept="image/*" required />
+            <label for="prod-desc-input">Product Description * (Include glass name, color, details &amp; price if desired)</label>
+            <textarea id="prod-desc-input" rows="5" placeholder="Example: Royal Blue Tinted Window Glass — Deep blue finish that reflects harsh sunlight and keeps rooms cool. Available in custom sizes. Message us on WhatsApp for pricing." required></textarea>
           </div>
 
-          <div class="form-group">
+          <button type="submit" id="add-prod-btn" class="btn-teal-solid" style="width: 100%;">Publish Product to Store</button>
+        </form>
+      </div>
+
+      <!-- Published Products List -->
+      <div class="admin-card">
+        <h2>Published Products (<span id="prod-total-count">0</span>)</h2>
+        <div id="admin-products-list" class="admin-products-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

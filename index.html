@@ -3,206 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Najar Glass House Industries | Architectural Glass, Mirrors & Window Essentials</title>
+  <title>Najar Glass House Industries — Sonawari, Kashmir</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-  <!-- 000 -> 100 Cinematic Preloader -->
-  <div class="preloader" id="preloader">
-    <div class="preloader-top">
-      <span>Najar Glass House Industries</span>
-      <span>Madwan Prang • Sonawari</span>
-    </div>
-    <div class="preloader-center">
-      <span class="preloader-count" id="preloader-count">000</span>
-    </div>
-    <div class="preloader-bar-wrap">
-      <div class="preloader-bar" id="preloader-bar"></div>
-    </div>
-  </div>
-
-  <!-- Floating Glassmorphism Navbar (No Sign-In Buttons) -->
-  <header class="navbar">
-    <a href="#" class="brand">
-      <div class="brand-mark">NG</div>
-      <span class="brand-text">Najar Glass House</span>
+  <!-- Top White Navigation Bar -->
+  <header class="top-header">
+    <a href="#" class="brand-link">
+      <span class="brand-monogram">NG</span>
+      <span class="brand-name">Najar Glass House Industries</span>
     </a>
-
-    <nav class="nav-links">
-      <a href="#craft">3D Craft</a>
-      <a href="#catalog">Collection</a>
-      <a href="#contact">Store & Hours</a>
-    </nav>
-
-    <div class="nav-actions">
-      <!-- Instagram Button -->
-      <a href="#" id="nav-insta-link" target="_blank" rel="noopener" class="icon-btn" aria-label="Instagram" title="Follow on Instagram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-        </svg>
-      </a>
-
-      <!-- Direct WhatsApp Button -->
-      <a href="#" id="nav-wa-link" target="_blank" rel="noopener" class="nav-wa-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.15 1.59 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.58 0 11.91-5.33 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 7c0 5.46-4.44 9.89-9.88 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
-        </svg>
-        <span>WhatsApp</span>
-      </a>
-    </div>
+    <button type="button" id="menu-open-btn" class="hamburger-btn" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </header>
 
-  <!-- Hero Section with Interactive 3D Glass & Mirror Canvas -->
-  <section class="hero">
-    <canvas id="hero-canvas"></canvas>
-
-    <div class="hero-content">
-      <div class="hero-badge">Madwan Prang • Sonawari, Kashmir</div>
-      <h1 class="hero-title">
-        Clarity, reflection &amp; <span class="serif-italic">precision glazing</span> for every space.
-      </h1>
-      <p class="hero-sub">
-        Explore architectural window glass, tinted &amp; colored panes, dressing mirrors, window beading, and complete glazing essentials at Najar Glass House Industries.
-      </p>
-      <div class="hero-cta-row">
-        <a href="#catalog" class="btn-primary">Browse Collection</a>
-        <a href="#" id="hero-wa-link" target="_blank" rel="noopener" class="btn-glass">Chat on WhatsApp</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Infinite Scrolling Ticker -->
-  <div class="marquee-wrap">
-    <div class="marquee-track">
-      <span class="marquee-item"><span class="marquee-dot"></span> Window Glass Panes</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Tinted &amp; Colored Glass</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Dressing &amp; Wall Mirrors</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Window Glazing Beads</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Silicone Sealants &amp; Putty</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Complete Window Essentials</span>
-      <!-- Duplicate for seamless loop -->
-      <span class="marquee-item"><span class="marquee-dot"></span> Window Glass Panes</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Tinted &amp; Colored Glass</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Dressing &amp; Wall Mirrors</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Window Glazing Beads</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Silicone Sealants &amp; Putty</span>
-      <span class="marquee-item"><span class="marquee-dot"></span> Complete Window Essentials</span>
-    </div>
-  </div>
-
-  <!-- 3D Scroll-Driven Window Frame, Glass & Glazing Beads Assembly -->
-  <section class="assembly-section" id="craft">
-    <div class="assembly-info">
-      <span class="section-tag">Architectural Fit</span>
-      <h2>Every pane, mirror &amp; <span>glazing bead</span> under one roof.</h2>
-      <p>
-        Scroll to watch how our window glass panes, precision glazing beads, and sealing essentials lock together for a clean, weather-tight finish.
-      </p>
-      <div class="assembly-steps">
-        <div class="assembly-step-card">
-          <span class="step-num">01</span>
-          <div>
-            <strong>Window &amp; Specialty Glass</strong>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Clear, tinted, frosted &amp; decorative sheets cut to exact size.</div>
-          </div>
-        </div>
-        <div class="assembly-step-card">
-          <span class="step-num">02</span>
-          <div>
-            <strong>Precision Window Beads</strong>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Beading profiles designed to seat and lock glass firmly in frames.</div>
-          </div>
-        </div>
-        <div class="assembly-step-card">
-          <span class="step-num">03</span>
-          <div>
-            <strong>Mirrors &amp; Glazing Essentials</strong>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Dressing mirrors, sealants, spacers &amp; fitting accessories.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="assembly-canvas-box">
-      <canvas id="window-canvas"></canvas>
-    </div>
-  </section>
-
-  <!-- Dynamic Product Showcase (All + Shopkeeper-Created Categories) -->
-  <section class="catalog-section" id="catalog">
-    <div class="section-header">
+  <!-- Slide-Out Drawer Menu (Accordion Style) -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="slide-drawer" class="slide-drawer" aria-hidden="true">
+    <div class="drawer-header">
       <div>
-        <span class="section-tag">Live Store Catalog</span>
-        <h2>Browse Our Products</h2>
+        <span class="drawer-eyebrow">Store Directory</span>
+        <h2 class="drawer-title">Najar Glass House</h2>
       </div>
-      <p style="color:var(--text-muted); max-width:420px; font-size:0.92rem;">
-        Select any item below and tap <strong>Enquire on WhatsApp</strong> to discuss sizes, availability, and pricing directly with the store.
+      <button type="button" id="menu-close-btn" class="drawer-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="accordion-list">
+      <!-- 1. Store's Instagram -->
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger">
+          <span>Store's Instagram</span>
+          <span class="accordion-chevron">+</span>
+        </button>
+        <div class="accordion-panel">
+          <p class="accordion-note">Follow our latest glass designs, mirror work, and storefront updates.</p>
+          <a id="drawer-store-ig" href="https://instagram.com/najarglass" target="_blank" rel="noopener" class="drawer-action-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.5" r="1"></circle>
+            </svg>
+            <span id="drawer-store-ig-text">@najarglass</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Instagram of the Owner -->
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger">
+          <span>Instagram of the Owner</span>
+          <span class="accordion-chevron">+</span>
+        </button>
+        <div class="accordion-panel">
+          <p class="accordion-note">Connect directly with owner <strong>Muzzamil Maqbool</strong> on Instagram.</p>
+          <a id="drawer-owner-ig" href="https://instagram.com/muzamil_bn_maqbool" target="_blank" rel="noopener" class="drawer-action-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.5" r="1"></circle>
+            </svg>
+            <span id="drawer-owner-ig-text">@muzamil_bn_maqbool</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Phone Number -->
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger">
+          <span>Phone Number</span>
+          <span class="accordion-chevron">+</span>
+        </button>
+        <div class="accordion-panel">
+          <p class="accordion-note">Tap below to call the store directly for measurements and orders.</p>
+          <a id="drawer-phone-link" href="tel:+916005919320" class="drawer-action-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span id="drawer-phone-text">+91 60059 19320</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 4. WhatsApp Number -->
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger">
+          <span>WhatsApp</span>
+          <span class="accordion-chevron">+</span>
+        </button>
+        <div class="accordion-panel">
+          <p class="accordion-note">Send photos, room dimensions, or ask for pricing on WhatsApp.</p>
+          <a id="drawer-wa-link" href="#" target="_blank" rel="noopener" class="drawer-action-link drawer-wa-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.15 1.59 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.58 0 11.91-5.33 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 7c0 5.46-4.44 9.89-9.88 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+            </svg>
+            <span id="drawer-wa-text">Chat on WhatsApp (+91 60059 19320)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 5. Opening Days & Hours -->
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger">
+          <span>Opening Days &amp; Hours</span>
+          <span class="accordion-chevron">+</span>
+        </button>
+        <div class="accordion-panel">
+          <div class="hours-card">
+            <div class="hours-row">
+              <span>Working Days</span>
+              <strong id="drawer-days">Monday – Saturday</strong>
+            </div>
+            <div class="hours-row">
+              <span>Store Hours</span>
+              <strong id="drawer-hours">09:00 AM – 06:00 PM</strong>
+            </div>
+            <div class="hours-row closed">
+              <span>Weekly Off</span>
+              <strong>Sunday Closed</strong>
+            </div>
+            <div class="hours-address">
+              📍 Madwan Prang, Sonawari, Kashmir
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Section 1: Deep Teal Hero Banner -->
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <span class="hero-location-pill">Madwan Prang • Sonawari, Kashmir</span>
+      <h1 class="hero-headline">
+        Handcrafted Frosted Art Glass, Mirrors &amp; Precision Glazing
+      </h1>
+      <p class="hero-tagline">
+        Custom floral etched glasswork, metallic gold botanical panels, dressing mirrors, and architectural window solutions crafted with care.
       </p>
-    </div>
-
-    <!-- Dynamic Category Tabs -->
-    <div class="category-tabs" id="category-tabs">
-      <button class="cat-tab active" data-category="all">All</button>
-    </div>
-
-    <!-- Dynamic Products Grid -->
-    <div class="products-grid" id="products-grid">
-      <div class="empty-state">Loading products...</div>
+      <a href="#collection" class="hero-scroll-btn">Explore Our Glass Collection ↓</a>
     </div>
   </section>
 
-  <!-- Store Contact Details & Instagram Footer -->
-  <footer class="contact-section" id="contact">
-    <div class="contact-grid">
-      <div class="contact-card">
-        <h3>Store Location</h3>
-        <p id="footer-address">Madwan Prang, Sonawari, Kashmir</p>
+  <!-- Section 2: Sky-Cyan Editorial Intro Banner -->
+  <section class="intro-banner">
+    <div class="intro-inner">
+      <span class="intro-label">About Our Workshop</span>
+      <p class="intro-copy">
+        Welcome to <strong>Najar Glass House Industries</strong>, led by <strong>Muzzamil Maqbool</strong> in <strong>Madwan Prang, Sonawari, Kashmir</strong>. From hand-finished frosted floral panels, gold-etched decorative glass, and geometric privacy partitions to dressing table mirrors, tinted window panes, and glazing beads, every piece is tailored for homes and commercial spaces across the valley. Scroll down to browse our collection and tap any item to view full photos and enquire directly on WhatsApp.
+      </p>
+    </div>
+  </section>
+
+  <!-- Section 3: Warm Off-White Continuous Vertical Product Feed -->
+  <main id="collection" class="feed-section">
+    <div class="feed-header">
+      <span class="feed-eyebrow">Our Catalog</span>
+      <h2>Scroll &amp; Choose Your Design</h2>
+      <p>Tap any glass or mirror photo to view all angles and message us directly on WhatsApp.</p>
+    </div>
+
+    <div id="products-feed" class="products-feed">
+      <div class="feed-loading">Loading collection...</div>
+    </div>
+  </main>
+
+  <!-- Product Detail Modal / Small Page (1–5 Photos + Description + Enquire on WhatsApp) -->
+  <div id="product-modal" class="product-modal" aria-hidden="true">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="Close product view">&times;</button>
+
+      <div class="modal-gallery">
+        <div class="modal-main-img-wrap">
+          <img id="modal-main-img" src="" alt="Selected Glass Design" />
+        </div>
+        <div id="modal-thumbs" class="modal-thumbs"></div>
       </div>
 
-      <div class="contact-card">
-        <h3>Call &amp; WhatsApp</h3>
-        <p><a href="#" id="footer-phone-link">+91 60059 19320</a></p>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">Direct store inquiries &amp; orders</p>
-      </div>
+      <div class="modal-details">
+        <span class="modal-store-tag">Najar Glass House Industries • Sonawari</span>
+        <div id="modal-description" class="modal-description"></div>
 
-      <div class="contact-card">
-        <h3>Store Timings</h3>
-        <p id="footer-hours">Monday – Saturday (Sunday Closed)</p>
-      </div>
-
-      <div class="contact-card">
-        <h3>Follow On Instagram</h3>
-        <a href="#" id="footer-insta-link" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:0.55rem; color:var(--accent-ice); font-weight:500;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        <a id="modal-wa-btn" href="#" target="_blank" rel="noopener" class="modal-wa-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.15 1.59 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.58 0 11.91-5.33 11.91-11.91 0-3.18-1.24-6.17-3.46-8.41zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 7c0 5.46-4.44 9.89-9.88 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
           </svg>
-          <span>Visit Store Instagram</span>
+          <span>Enquire on WhatsApp</span>
         </a>
       </div>
     </div>
+  </div>
 
-    <div class="footer-bottom">
-      <span>&copy; <span id="year"></span> Najar Glass House Industries. All rights reserved.</span>
-      <span>Madwan Prang, Sonawari, Kashmir</span>
-    </div>
-  </footer>
-
-  <!-- Libraries: Supabase, GSAP + ScrollTrigger, Lenis Smooth Scroll, Three.js -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <!-- App Config & Logic -->
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

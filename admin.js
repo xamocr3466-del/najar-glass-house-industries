@@ -1,4 +1,4 @@
-// admin.js — Najar Glass House Industries (Muzzamil Maqbool's Admin Panel)
+// admin.js — Najar Glass House Industries (1–5 Images + Description Only)
 
 let supabaseClient = null;
 const loginBox = document.getElementById("admin-login-box");
@@ -6,9 +6,6 @@ const dashboard = document.getElementById("admin-dashboard");
 const errorBox = document.getElementById("admin-error");
 const userEmailLabel = document.getElementById("admin-user-email");
 const googleBtn = document.getElementById("google-login-btn");
-
-let categoriesList = [];
-let categoriesLookup = {};
 
 function showError(msg) {
   if (!errorBox) return;
@@ -24,7 +21,7 @@ function clearError() {
 
 function initSupabase() {
   if (!window.supabase) {
-    showError("Supabase library failed to load. Check your internet connection and refresh.");
+    showError("Supabase SDK failed to load. Check your internet connection and refresh.");
     return false;
   }
   if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") {
@@ -35,7 +32,7 @@ function initSupabase() {
   return true;
 }
 
-// 1. Google Sign-In Trigger
+// 1. Google Sign-In
 if (googleBtn) {
   googleBtn.addEventListener("click", async () => {
     clearError();
@@ -52,9 +49,7 @@ if (googleBtn) {
         provider: "google",
         options: {
           redirectTo: redirectUrl,
-          queryParams: {
-            prompt: "select_account"
-          }
+          queryParams: { prompt: "select_account" }
         }
       });
 
@@ -68,7 +63,7 @@ if (googleBtn) {
       if (data && data.url) {
         window.location.assign(data.url);
       } else {
-        showError("No redirect URL returned from Supabase. Verify Google Provider is enabled in Supabase.");
+        showError("Google OAuth redirect failed. Verify Google Provider is enabled in Supabase.");
         googleBtn.disabled = false;
         if (btnText) btnText.textContent = originalText;
       }
@@ -89,7 +84,7 @@ if (logoutBtn) {
   });
 }
 
-// 3. Check Auth Session & Verify Allowed Google Accounts
+// 3. Check Auth Session & Verify Muzzamil's Google Account
 async function checkAdminAccess() {
   if (!supabaseClient && !initSupabase()) return;
 
@@ -123,172 +118,126 @@ async function checkAdminAccess() {
   dashboard.style.display = "flex";
   userEmailLabel.textContent = `Signed in as ${email}`;
 
-  await loadAdminData();
+  await loadAdminProducts();
 }
 
-// 4. Load Categories & Products
-async function loadAdminData() {
-  const [{ data: cats, error: catErr }, { data: prods, error: prodErr }] = await Promise.all([
-    supabaseClient.from("categories").select("*").order("created_at", { ascending: true }),
-    supabaseClient.from("products").select("*").order("created_at", { ascending: false })
-  ]);
-
-  if (catErr) {
-    alert("Error loading categories: " + catErr.message);
-    return;
-  }
-  if (prodErr) {
-    alert("Error loading products: " + prodErr.message);
-    return;
-  }
-
-  categoriesList = cats || [];
-  categoriesLookup = {};
-  categoriesList.forEach((c) => {
-    categoriesLookup[c.id] = c.name;
+// 4. Image File Count Hint (1 to 5 Max)
+const imagesInput = document.getElementById("prod-images-input");
+const countHint = document.getElementById("image-count-hint");
+if (imagesInput) {
+  imagesInput.addEventListener("change", () => {
+    const count = imagesInput.files ? imagesInput.files.length : 0;
+    if (count > 5) {
+      countHint.style.color = "#dc2626";
+      countHint.textContent = `You selected ${count} photos. Maximum allowed is 5 photos.`;
+    } else if (count >= 1) {
+      countHint.style.color = "#0d3b43";
+      countHint.textContent = `${count} photo${count > 1 ? "s" : ""} selected (ready to upload).`;
+    } else {
+      countHint.style.color = "#4b6368";
+      countHint.textContent = "You can select up to 5 photos for this product.";
+    }
   });
-
-  renderAdminCategories();
-  renderAdminProducts(prods || []);
 }
 
-function renderAdminCategories() {
-  const pillContainer = document.getElementById("admin-categories-list");
-  const selectEl = document.getElementById("prod-category-select");
-
-  if (!categoriesList.length) {
-    pillContainer.innerHTML = `<span style="color:var(--text-muted); font-size:0.85rem;">No categories created yet. Add one above.</span>`;
-  } else {
-    pillContainer.innerHTML = categoriesList
-      .map(
-        (c) => `
-        <span class="admin-cat-pill">
-          <span>${escapeHtml(c.name)}</span>
-          <button type="button" class="del-btn" title="Delete Category" onclick="deleteCategory('${c.id}', '${escapeHtml(c.name)}')">&times;</button>
-        </span>
-      `
-      )
-      .join("");
-  }
-
-  selectEl.innerHTML = `<option value="">-- Choose a category --</option>` +
-    categoriesList
-      .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
-      .join("");
-}
-
-// 5. Create Category
-document.getElementById("category-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const input = document.getElementById("cat-name-input");
-  const name = input.value.trim();
-  if (!name) return;
-
-  const { error } = await supabaseClient.from("categories").insert([{ name }]);
-  if (error) {
-    alert("Could not add category: " + error.message);
-    return;
-  }
-
-  input.value = "";
-  await loadAdminData();
-});
-
-// 6. Delete Category
-window.deleteCategory = async function (id, name) {
-  const confirmed = confirm(`Delete category "${name}"? All products inside this category will also be removed.`);
-  if (!confirmed) return;
-
-  const { error } = await supabaseClient.from("categories").delete().eq("id", id);
-  if (error) {
-    alert("Could not delete category: " + error.message);
-    return;
-  }
-  await loadAdminData();
-};
-
-// 7. Add Product (Only Category + 1 Image Required)
+// 5. Upload Product (1 to 5 Images + Description Only)
 document.getElementById("product-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("add-prod-btn");
-  const categoryId = document.getElementById("prod-category-select").value;
-  const fileInput = document.getElementById("prod-image-input");
-  const name = document.getElementById("prod-name-input").value.trim();
-  const price = document.getElementById("prod-price-input").value.trim();
+  const files = imagesInput.files;
   const description = document.getElementById("prod-desc-input").value.trim();
 
-  if (!categoryId) {
-    alert("Please select a category.");
+  if (!files || files.length < 1) {
+    alert("Please select at least 1 product photo.");
     return;
   }
-  if (!fileInput.files || !fileInput.files[0]) {
-    alert("Please select 1 product image.");
+  if (files.length > 5) {
+    alert("You can upload a maximum of 5 photos per product.");
     return;
   }
-
-  const file = fileInput.files[0];
-  const ext = file.name.split(".").pop() || "jpg";
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+  if (!description) {
+    alert("Please enter the product description.");
+    return;
+  }
 
   btn.disabled = true;
-  btn.textContent = "Uploading...";
+  btn.textContent = `Uploading ${files.length} photo${files.length > 1 ? "s" : ""}...`;
 
   try {
-    const { error: uploadErr } = await supabaseClient.storage
-      .from("product-images")
-      .upload(fileName, file, { cacheControl: "3600", upsert: false });
+    const uploadedUrls = [];
 
-    if (uploadErr) throw uploadErr;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const ext = file.name.split(".").pop() || "jpg";
+      const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
 
-    const { data: publicUrlData } = supabaseClient.storage
-      .from("product-images")
-      .getPublicUrl(fileName);
+      const { error: uploadErr } = await supabaseClient.storage
+        .from("product-images")
+        .upload(fileName, file, { cacheControl: "3600", upsert: false });
 
-    const imageUrl = publicUrlData.publicUrl;
+      if (uploadErr) throw uploadErr;
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from("product-images")
+        .getPublicUrl(fileName);
+
+      uploadedUrls.push(publicUrlData.publicUrl);
+    }
 
     const { error: insertErr } = await supabaseClient.from("products").insert([
       {
-        category_id: categoryId,
-        image_url: imageUrl,
-        name: name || null,
-        price: price || null,
-        description: description || null
+        images: uploadedUrls,
+        description: description
       }
     ]);
 
     if (insertErr) throw insertErr;
 
     document.getElementById("product-form").reset();
-    await loadAdminData();
+    countHint.textContent = "You can select up to 5 photos for this product.";
+    await loadAdminProducts();
   } catch (err) {
     alert("Upload failed: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Upload Product";
+    btn.textContent = "Publish Product to Store";
   }
 });
 
-// 8. Render & Delete Products
-function renderAdminProducts(products) {
+// 6. Render & Delete Published Products
+async function loadAdminProducts() {
   const container = document.getElementById("admin-products-list");
-  if (!products.length) {
-    container.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No products uploaded yet.</p>`;
+  const totalCount = document.getElementById("prod-total-count");
+
+  const { data: products, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Error loading products: " + error.message);
     return;
   }
 
-  container.innerHTML = products
+  const list = products || [];
+  if (totalCount) totalCount.textContent = list.length;
+
+  if (!list.length) {
+    container.innerHTML = `<p style="color: var(--ink-muted); font-size: 0.9rem;">No products published yet.</p>`;
+    return;
+  }
+
+  container.innerHTML = list
     .map((p) => {
-      const catName = categoriesLookup[p.category_id] || "Uncategorized";
-      const label = p.name ? escapeHtml(p.name) : `<span style="color:var(--text-muted);">(No name)</span>`;
+      const imgs = Array.isArray(p.images) ? p.images : [];
+      const cover = imgs[0] || "";
       return `
         <div class="admin-prod-item">
-          <img src="${p.image_url}" alt="Product" loading="lazy" />
+          <img src="${cover}" alt="Product" loading="lazy" />
           <div class="admin-prod-footer">
-            <div style="overflow:hidden;">
-              <div style="font-size:0.75rem; color:var(--accent-ice);">${escapeHtml(catName)}</div>
-              <div style="font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${label}</div>
-            </div>
-            <button type="button" class="del-btn" style="padding:0.35rem 0.6rem; border:1px solid rgba(239,68,68,0.35); border-radius:8px; font-size:0.78rem;" onclick="deleteProduct('${p.id}', '${p.image_url}')">Remove</button>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--teal-mid);">${imgs.length} Photo${imgs.length > 1 ? "s" : ""}</div>
+            <p class="admin-prod-desc">${escapeHtml(p.description)}</p>
+            <button type="button" class="btn-outline-danger" style="width: 100%; padding: 0.4rem;" onclick="deleteProduct('${p.id}')">Remove Product</button>
           </div>
         </div>
       `;
@@ -296,7 +245,7 @@ function renderAdminProducts(products) {
     .join("");
 }
 
-window.deleteProduct = async function (id, imageUrl) {
+window.deleteProduct = async function (id) {
   const confirmed = confirm("Remove this product from the store?");
   if (!confirmed) return;
 
@@ -305,15 +254,7 @@ window.deleteProduct = async function (id, imageUrl) {
     alert("Error deleting product: " + error.message);
     return;
   }
-
-  try {
-    const fileName = imageUrl.split("/product-images/")[1];
-    if (fileName) {
-      await supabaseClient.storage.from("product-images").remove([fileName]);
-    }
-  } catch (_) {}
-
-  await loadAdminData();
+  await loadAdminProducts();
 };
 
 function escapeHtml(str) {
