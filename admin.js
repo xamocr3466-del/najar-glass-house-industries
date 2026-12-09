@@ -1,4 +1,4 @@
-// admin.js — Najar Glass House Industries (1–5 Images + Description Only)
+// admin.js — Najar Glass House Industries (Create, Edit & Delete Products)
 
 let supabaseClient = null;
 const loginBox = document.getElementById("admin-login-box");
@@ -6,6 +6,10 @@ const dashboard = document.getElementById("admin-dashboard");
 const errorBox = document.getElementById("admin-error");
 const userEmailLabel = document.getElementById("admin-user-email");
 const googleBtn = document.getElementById("google-login-btn");
+
+let publishedProducts = [];
+let editingProductId = null;
+let editingExistingUrls = [];
 
 function showError(msg) {
   if (!errorBox) return;
@@ -140,7 +144,30 @@ if (imagesInput) {
   });
 }
 
-// 5. Upload Product (1 to 5 Images + Description Only)
+// Helper: Upload array of File objects to Supabase Storage
+async function uploadFilesToStorage(fileList) {
+  const uploadedUrls = [];
+  for (let i = 0; i < fileList.length; i++) {
+    const file = fileList[i];
+    const ext = file.name.split(".").pop() || "jpg";
+    const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
+
+    const { error: uploadErr } = await supabaseClient.storage
+      .from("product-images")
+      .upload(fileName, file, { cacheControl: "3600", upsert: false });
+
+    if (uploadErr) throw uploadErr;
+
+    const { data: publicUrlData } = supabaseClient.storage
+      .from("product-images")
+      .getPublicUrl(fileName);
+
+    uploadedUrls.push(publicUrlData.publicUrl);
+  }
+  return uploadedUrls;
+}
+
+// 5. Upload New Product (1 to 5 Images + Description Only)
 document.getElementById("product-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("add-prod-btn");
@@ -164,25 +191,7 @@ document.getElementById("product-form").addEventListener("submit", async (e) => 
   btn.textContent = `Uploading ${files.length} photo${files.length > 1 ? "s" : ""}...`;
 
   try {
-    const uploadedUrls = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const ext = file.name.split(".").pop() || "jpg";
-      const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
-
-      const { error: uploadErr } = await supabaseClient.storage
-        .from("product-images")
-        .upload(fileName, file, { cacheControl: "3600", upsert: false });
-
-      if (uploadErr) throw uploadErr;
-
-      const { data: publicUrlData } = supabaseClient.storage
-        .from("product-images")
-        .getPublicUrl(fileName);
-
-      uploadedUrls.push(publicUrlData.publicUrl);
-    }
+    const uploadedUrls = await uploadFilesToStorage(files);
 
     const { error: insertErr } = await supabaseClient.from("products").insert([
       {
@@ -204,7 +213,7 @@ document.getElementById("product-form").addEventListener("submit", async (e) => 
   }
 });
 
-// 6. Render & Delete Published Products
+// 6. Render Published Products with Edit + Remove Buttons
 async function loadAdminProducts() {
   const container = document.getElementById("admin-products-list");
   const totalCount = document.getElementById("prod-total-count");
@@ -219,16 +228,16 @@ async function loadAdminProducts() {
     return;
   }
 
-  const list = products || [];
-  if (totalCount) totalCount.textContent = list.length;
+  publishedProducts = products || [];
+  if (totalCount) totalCount.textContent = publishedProducts.length;
 
-  if (!list.length) {
+  if (!publishedProducts.length) {
     container.innerHTML = `<p style="color: var(--ink-muted); font-size: 0.9rem;">No products published yet.</p>`;
     return;
   }
 
-  container.innerHTML = list
-    .map((p) => {
+  container.innerHTML = publishedProducts
+    .map((p, idx) => {
       const imgs = Array.isArray(p.images) ? p.images : [];
       const cover = imgs[0] || "";
       return `
@@ -237,7 +246,10 @@ async function loadAdminProducts() {
           <div class="admin-prod-footer">
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--teal-mid);">${imgs.length} Photo${imgs.length > 1 ? "s" : ""}</div>
             <p class="admin-prod-desc">${escapeHtml(p.description)}</p>
-            <button type="button" class="btn-outline-danger" style="width: 100%; padding: 0.4rem;" onclick="deleteProduct('${p.id}')">Remove Product</button>
+            <div class="admin-card-actions">
+              <button type="button" class="btn-outline-teal" style="flex: 1; padding: 0.42rem; text-align: center; cursor: pointer;" onclick="openEditModal(${idx})">Edit</button>
+              <button type="button" class="btn-outline-danger" style="flex: 1; padding: 0.42rem;" onclick="deleteProduct('${p.id}')">Remove</button>
+            </div>
           </div>
         </div>
       `;
@@ -245,6 +257,138 @@ async function loadAdminProducts() {
     .join("");
 }
 
+// 7. Edit Product Modal Logic
+const editModal = document.getElementById("edit-product-modal");
+const editExistingContainer = document.getElementById("edit-existing-images");
+const editNewInput = document.getElementById("edit-new-images-input");
+const editHint = document.getElementById("edit-image-count-hint");
+const editDescInput = document.getElementById("edit-desc-input");
+
+function updateEditPhotoHint() {
+  const newCount = editNewInput.files ? editNewInput.files.length : 0;
+  const total = editingExistingUrls.length + newCount;
+  if (total > 5) {
+    editHint.style.color = "#dc2626";
+    editHint.textContent = `Total photos would be ${total}. Maximum allowed is 5 photos.`;
+  } else if (total < 1) {
+    editHint.style.color = "#dc2626";
+    editHint.textContent = "At least 1 photo is required.";
+  } else {
+    editHint.style.color = "#0d3b43";
+    editHint.textContent = `Total photos after saving: ${total} of 5.`;
+  }
+}
+
+function renderEditExistingImages() {
+  if (!editingExistingUrls.length) {
+    editExistingContainer.innerHTML = `<span style="font-size: 0.82rem; color: var(--ink-muted);">All previous photos removed — select at least 1 new photo below.</span>`;
+    updateEditPhotoHint();
+    return;
+  }
+
+  editExistingContainer.innerHTML = editingExistingUrls
+    .map(
+      (url, i) => `
+      <div class="edit-thumb-card">
+        <img src="${url}" alt="Photo ${i + 1}" />
+        <button type="button" class="edit-thumb-remove" title="Remove this photo" onclick="removeExistingEditPhoto(${i})">&times;</button>
+      </div>
+    `
+    )
+    .join("");
+
+  updateEditPhotoHint();
+}
+
+window.openEditModal = function (index) {
+  const prod = publishedProducts[index];
+  if (!prod) return;
+
+  editingProductId = prod.id;
+  editingExistingUrls = Array.isArray(prod.images) ? [...prod.images] : [];
+  editNewInput.value = "";
+  editDescInput.value = prod.description || "";
+
+  renderEditExistingImages();
+  editModal.classList.add("open");
+  editModal.setAttribute("aria-hidden", "false");
+};
+
+window.removeExistingEditPhoto = function (imgIndex) {
+  editingExistingUrls.splice(imgIndex, 1);
+  renderEditExistingImages();
+};
+
+function closeEditModal() {
+  editModal.classList.remove("open");
+  editModal.setAttribute("aria-hidden", "true");
+  editingProductId = null;
+  editingExistingUrls = [];
+}
+
+if (editNewInput) {
+  editNewInput.addEventListener("change", updateEditPhotoHint);
+}
+
+document.getElementById("edit-modal-close").addEventListener("click", closeEditModal);
+document.getElementById("edit-modal-backdrop").addEventListener("click", closeEditModal);
+document.getElementById("cancel-edit-btn").addEventListener("click", closeEditModal);
+
+document.getElementById("edit-product-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!editingProductId) return;
+
+  const newFiles = editNewInput.files;
+  const newCount = newFiles ? newFiles.length : 0;
+  const totalPhotos = editingExistingUrls.length + newCount;
+  const updatedDesc = editDescInput.value.trim();
+
+  if (totalPhotos < 1) {
+    alert("A product must have at least 1 photo.");
+    return;
+  }
+  if (totalPhotos > 5) {
+    alert("You can have a maximum of 5 photos per product.");
+    return;
+  }
+  if (!updatedDesc) {
+    alert("Product description cannot be empty.");
+    return;
+  }
+
+  const saveBtn = document.getElementById("save-edit-btn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = newCount > 0 ? "Uploading & Saving..." : "Saving Changes...";
+
+  try {
+    let newlyUploadedUrls = [];
+    if (newCount > 0) {
+      newlyUploadedUrls = await uploadFilesToStorage(newFiles);
+    }
+
+    const finalImages = [...editingExistingUrls, ...newlyUploadedUrls];
+
+    const { error: updateErr } = await supabaseClient
+      .from("products")
+      .update({
+        images: finalImages,
+        description: updatedDesc
+      })
+      .eq("id", editingProductId);
+
+    if (updateErr) throw updateErr;
+
+    closeEditModal();
+    await loadAdminProducts();
+  } catch (err) {
+    alert("Could not save changes: " + err.message);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Changes";
+  }
+});
+
+// 8. Delete Product
 window.deleteProduct = async function (id) {
   const confirmed = confirm("Remove this product from the store?");
   if (!confirmed) return;

@@ -40,7 +40,7 @@
     <div class="admin-topbar">
       <div>
         <h2 style="font-size: 1.25rem; color: var(--teal-deep);">Najar Glass House — Product Manager</h2>
-        <span id="admin-user-email" style="font-size: 0.85rem; color: var(--text-muted);"></span>
+        <span id="admin-user-email" style="font-size: 0.85rem; color: var(--ink-muted);"></span>
       </div>
       <div style="display: flex; gap: 0.75rem; align-items: center;">
         <a href="index.html" class="btn-outline-teal">View Live Store</a>
@@ -56,7 +56,7 @@
           <div class="form-group">
             <label for="prod-images-input">Product Photos * (Select 1 to 5 images — at least 1 required)</label>
             <input type="file" id="prod-images-input" accept="image/*" multiple required />
-            <small id="image-count-hint" style="color: var(--text-muted); font-size: 0.8rem;">You can select up to 5 photos for this product.</small>
+            <small id="image-count-hint" style="color: var(--ink-muted); font-size: 0.8rem;">You can select up to 5 photos for this product.</small>
           </div>
 
           <div class="form-group">
@@ -73,6 +73,38 @@
         <h2>Published Products (<span id="prod-total-count">0</span>)</h2>
         <div id="admin-products-list" class="admin-products-list"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Product Modal -->
+  <div id="edit-product-modal" class="product-modal" aria-hidden="true">
+    <div id="edit-modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button type="button" id="edit-modal-close" class="modal-close-btn" aria-label="Close edit dialog">&times;</button>
+      <h2 style="font-family: var(--font-serif); font-size: 1.55rem; color: var(--teal-deep); margin-bottom: 1rem;">Edit Product</h2>
+
+      <form id="edit-product-form">
+        <div class="form-group">
+          <label>Current Photos (Tap &times; to remove a photo)</label>
+          <div id="edit-existing-images" class="edit-images-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-new-images-input">Add More Photos (Optional — max 5 photos total)</label>
+          <input type="file" id="edit-new-images-input" accept="image/*" multiple />
+          <small id="edit-image-count-hint" style="color: var(--ink-muted); font-size: 0.8rem;"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-desc-input">Product Description *</label>
+          <textarea id="edit-desc-input" rows="5" required></textarea>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="submit" id="save-edit-btn" class="btn-teal-solid" style="flex: 1;">Save Changes</button>
+          <button type="button" id="cancel-edit-btn" class="btn-outline-teal">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 
