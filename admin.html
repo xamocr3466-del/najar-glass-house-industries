@@ -16,7 +16,7 @@
   <div id="admin-login-box" class="admin-login-box">
     <span class="brand-monogram" style="margin: 0 auto 1rem;">NG</span>
     <h1>Najar Glass House Admin</h1>
-    <p>Sign in with <strong>MUZZAMIL MAQBOOL</strong>'s Google Account to upload or manage glass &amp; mirror products.</p>
+    <p>Sign in with <strong>MUZZAMIL MAQBOOL</strong>'s Google Account to upload or manage glass &amp; mirror products and work photos.</p>
 
     <button type="button" id="google-login-btn" class="google-signin-btn">
       <svg width="20" height="20" viewBox="0 0 48 48">
@@ -39,7 +39,7 @@
   <div id="admin-dashboard" class="admin-dashboard">
     <div class="admin-topbar">
       <div>
-        <h2 style="font-size: 1.25rem; color: var(--teal-deep);">Najar Glass House — Product Manager</h2>
+        <h2 style="font-size: 1.25rem; color: var(--teal-deep);">Najar Glass House — Store &amp; Work Manager</h2>
         <span id="admin-user-email" style="font-size: 0.85rem; color: var(--ink-muted);"></span>
       </div>
       <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -48,8 +48,8 @@
       </div>
     </div>
 
+    <!-- Row 1: Products Manager -->
     <div class="admin-grid">
-      <!-- Add New Product (1 to 5 Images + Description Only) -->
       <div class="admin-card">
         <h2>Add New Glass / Mirror Product</h2>
         <form id="product-form">
@@ -60,18 +60,38 @@
           </div>
 
           <div class="form-group">
-            <label for="prod-desc-input">Product Description * (Include glass name, color, details &amp; price if desired)</label>
-            <textarea id="prod-desc-input" rows="5" placeholder="Example: Royal Blue Tinted Window Glass — Deep blue finish that reflects harsh sunlight and keeps rooms cool. Available in custom sizes. Message us on WhatsApp for pricing." required></textarea>
+            <label for="prod-desc-input">Product Description * (First line appears in bold as the product name)</label>
+            <textarea id="prod-desc-input" rows="5" placeholder="Royal Blue Tinted Glass&#10;Deep blue architectural glass that reflects sunlight and adds privacy. Available in custom sizes. Message us on WhatsApp for pricing." required></textarea>
           </div>
 
           <button type="submit" id="add-prod-btn" class="btn-teal-solid" style="width: 100%;">Publish Product to Store</button>
         </form>
       </div>
 
-      <!-- Published Products List -->
       <div class="admin-card">
         <h2>Published Products (<span id="prod-total-count">0</span>)</h2>
         <div id="admin-products-list" class="admin-products-list"></div>
+      </div>
+    </div>
+
+    <!-- Row 2: "Our Work" Gallery Manager (Unlimited Photos, No Description) -->
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h2>Upload "Our Work" Photos</h2>
+        <form id="work-form">
+          <div class="form-group">
+            <label for="work-images-input">Window Fitting &amp; Installation Photos * (Select as many photos as you want)</label>
+            <input type="file" id="work-images-input" accept="image/*" multiple required />
+            <small id="work-count-hint" style="color: var(--ink-muted); font-size: 0.8rem;">Upload photos of glass installed in customers' windows and homes. No limit on photo count.</small>
+          </div>
+
+          <button type="submit" id="add-work-btn" class="btn-teal-solid" style="width: 100%;">Upload Work Photos</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h2>Published "Our Work" Photos (<span id="work-total-count">0</span>)</h2>
+        <div id="admin-work-list" class="admin-work-list"></div>
       </div>
     </div>
   </div>
