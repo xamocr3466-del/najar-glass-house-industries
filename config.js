@@ -7,7 +7,7 @@ const STORE_CONFIG = {
   ownerName: "Muzzamil Maqbool",
   address: "Madwan Prang, Sonawari, Kashmir",
   whatsappNumber: "916005919320",
-  displayPhone: "+91 60059 19320",
+  displayPhone: "+91 6005919320",
   storeInstagramHandle: "@najarglass",
   storeInstagramUrl: "https://instagram.com/najarglass",
   ownerInstagramHandle: "@muzamil_bn_maqbool",
