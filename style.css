@@ -923,3 +923,11 @@ body {
   display: grid;
   place-items: center;
 }
+
+.product-title-line {
+  display: inline-block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+  margin-bottom: 0.25rem;
+}

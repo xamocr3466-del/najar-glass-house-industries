@@ -62,6 +62,20 @@ function initDrawerAndLinks() {
   });
 }
 
+// Helper: Make the first line (Product Name) bold and keep the remaining lines normal
+function formatProductDescription(rawDesc) {
+  const text = String(rawDesc || "").trim();
+  if (!text) return "";
+  const lines = text.split(/\r?\n/);
+  const firstLine = escapeHtml(lines[0].trim());
+  const restLines = lines.slice(1).join("\n").trim();
+
+  if (!restLines) {
+    return `<strong class="product-title-line">${firstLine}</strong>`;
+  }
+  return `<strong class="product-title-line">${firstLine}</strong>\n${escapeHtml(restLines)}`;
+}
+
 // 2. Load Continuous Product Feed from Supabase (No Categories)
 let allProducts = [];
 
@@ -98,7 +112,7 @@ async function loadProductsFeed() {
               ${countBadge}
             </button>
             <div class="feed-card-body">
-              <p class="feed-desc">${escapeHtml(prod.description)}</p>
+              <p class="feed-desc">${formatProductDescription(prod.description)}</p>
               <button type="button" class="feed-open-btn" onclick="openProductModal(${idx})">
                 View Product &amp; Enquire on WhatsApp
               </button>
@@ -126,7 +140,7 @@ window.openProductModal = function (index) {
 
   const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [];
   mainImg.src = imgs[0] || "";
-  descEl.textContent = prod.description;
+  descEl.innerHTML = formatProductDescription(prod.description);
 
   // Render thumbnails if 2 to 5 photos exist
   if (imgs.length > 1) {
@@ -143,9 +157,9 @@ window.openProductModal = function (index) {
     thumbsWrap.innerHTML = "";
   }
 
-  const shortSnippet = prod.description.slice(0, 120).replace(/\s+/g, " ").trim();
+  const firstLineTitle = (prod.description || "").split(/\r?\n/)[0].trim();
   const waText = encodeURIComponent(
-    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I saw this glass product on ${STORE_CONFIG.storeName}:\n"${shortSnippet}..."\nPhoto: ${imgs[0] || ""}\nPlease share price and availability.`
+    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I saw "${firstLineTitle}" on ${STORE_CONFIG.storeName}.\nPhoto: ${imgs[0] || ""}\nPlease share price and availability.`
   );
   waBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${waText}`;
 
