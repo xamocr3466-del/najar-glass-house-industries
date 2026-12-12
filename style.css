@@ -931,3 +931,234 @@ body {
   color: var(--teal-deep);
   margin-bottom: 0.25rem;
 }
+
+/* ================= GREEN "OUR WORK" & ADDRESS SECTION ================= */
+.our-work-section {
+  background: linear-gradient(180deg, #0d3b43 0%, #092c32 100%);
+  color: #ffffff;
+  padding: 4.5rem 5% 5.5rem;
+}
+
+.our-work-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.our-work-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 2.75rem;
+}
+
+.our-work-badge {
+  display: inline-block;
+  padding: 0.42rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(150, 230, 245, 0.16);
+  border: 1px solid rgba(150, 230, 245, 0.32);
+  color: var(--cyan-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+}
+
+.our-work-header h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4.8vw, 3.1rem);
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+}
+
+.our-work-header p {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.work-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.15rem;
+}
+
+.work-photo-card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.work-photo-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan-soft);
+}
+
+.work-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.work-photo-card:hover img {
+  transform: scale(1.04);
+}
+
+.work-loading {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ================= "OUR WORK" LIGHTBOX SLIDER ================= */
+.work-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.work-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.work-lb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 22, 26, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.work-lb-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 86vw;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.work-lb-stage img {
+  max-width: 86vw;
+  max-height: 78vh;
+  border-radius: 14px;
+  object-fit: contain;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.work-lb-counter {
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.work-lb-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(13, 59, 67, 0.85);
+  color: #ffffff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.work-lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(13, 59, 67, 0.88);
+  color: #ffffff;
+  font-size: 1.35rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.work-lb-nav:hover {
+  background: var(--teal-mid);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.work-lb-prev {
+  left: 1rem;
+}
+
+.work-lb-next {
+  right: 1rem;
+}
+
+/* Admin Work Grid */
+.admin-work-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 0.85rem;
+}
+
+.admin-work-item {
+  border-radius: 12px;
+  background: var(--cream-bg);
+  border: 1px solid var(--border-soft);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-work-item img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .work-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .work-lb-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+  .work-lb-prev {
+    left: 0.5rem;
+  }
+  .work-lb-next {
+    right: 0.5rem;
+  }
+}

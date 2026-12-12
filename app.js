@@ -1,33 +1,17 @@
-// app.js — Najar Glass House Industries (Editorial Storefront)
+// app.js — Najar Glass House Industries (Editorial Storefront + Our Work Lightbox)
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // 1. Populate Slide-Out Drawer Links & Store Details
 function initDrawerAndLinks() {
   const defaultWaMsg = encodeURIComponent(
-    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I visited the ${STORE_CONFIG.storeName} website and would like to enquire about your glass and mirror products.`
+    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I visited the${STORE_CONFIG.storeName} website and would like to enquire about your glass and mirror products.`
   );
-  const baseWaUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${defaultWaMsg}`;
-
-  const storeIg = document.getElementById("drawer-store-ig");
-  const storeIgText = document.getElementById("drawer-store-ig-text");
-  const ownerIg = document.getElementById("drawer-owner-ig");
-  const ownerIgText = document.getElementById("drawer-owner-ig-text");
-  const phoneLink = document.getElementById("drawer-phone-link");
-  const phoneText = document.getElementById("drawer-phone-text");
-  const waLink = document.getElementById("drawer-wa-link");
-  const waText = document.getElementById("drawer-wa-text");
-
-  if (storeIg) storeIg.href = STORE_CONFIG.storeInstagramUrl;
-  if (storeIgText) storeIgText.textContent = STORE_CONFIG.storeInstagramHandle;
-  if (ownerIg) ownerIg.href = STORE_CONFIG.ownerInstagramUrl;
-  if (ownerIgText) ownerIgText.textContent = STORE_CONFIG.ownerInstagramHandle;
-  if (phoneLink) phoneLink.href = `tel:+${STORE_CONFIG.whatsappNumber}`;
+  const baseWaUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${defaultWaMsg}`;  const storeIg = document.getElementById("drawer-store-ig"); const storeIgText = document.getElementById("drawer-store-ig-text"); const ownerIg = document.getElementById("drawer-owner-ig"); const ownerIgText = document.getElementById("drawer-owner-ig-text"); const phoneLink = document.getElementById("drawer-phone-link"); const phoneText = document.getElementById("drawer-phone-text"); const waLink = document.getElementById("drawer-wa-link"); const waText = document.getElementById("drawer-wa-text");  if (storeIg) storeIg.href = STORE_CONFIG.storeInstagramUrl; if (storeIgText) storeIgText.textContent = STORE_CONFIG.storeInstagramHandle; if (ownerIg) ownerIg.href = STORE_CONFIG.ownerInstagramUrl; if (ownerIgText) ownerIgText.textContent = STORE_CONFIG.ownerInstagramHandle; if (phoneLink) phoneLink.href = `tel:+${STORE_CONFIG.whatsappNumber}`;
   if (phoneText) phoneText.textContent = STORE_CONFIG.displayPhone;
   if (waLink) waLink.href = baseWaUrl;
   if (waText) waText.textContent = `Chat on WhatsApp (${STORE_CONFIG.displayPhone})`;
 
-  // Slide-out drawer open/close
   const openBtn = document.getElementById("menu-open-btn");
   const closeBtn = document.getElementById("menu-close-btn");
   const drawer = document.getElementById("slide-drawer");
@@ -49,7 +33,6 @@ function initDrawerAndLinks() {
   if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
   if (backdrop) backdrop.addEventListener("click", closeDrawer);
 
-  // Accordion expand/collapse inside drawer
   document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const item = trigger.parentElement;
@@ -62,7 +45,7 @@ function initDrawerAndLinks() {
   });
 }
 
-// Helper: Make the first line (Product Name) bold and keep the remaining lines normal
+// Helper: Make the first line (Product Name) bold
 function formatProductDescription(rawDesc) {
   const text = String(rawDesc || "").trim();
   if (!text) return "";
@@ -76,7 +59,7 @@ function formatProductDescription(rawDesc) {
   return `<strong class="product-title-line">${firstLine}</strong>\n${escapeHtml(restLines)}`;
 }
 
-// 2. Load Continuous Product Feed from Supabase (No Categories)
+// 2. Load Continuous Product Feed from Supabase
 let allProducts = [];
 
 async function loadProductsFeed() {
@@ -142,7 +125,6 @@ window.openProductModal = function (index) {
   mainImg.src = imgs[0] || "";
   descEl.innerHTML = formatProductDescription(prod.description);
 
-  // Render thumbnails if 2 to 5 photos exist
   if (imgs.length > 1) {
     thumbsWrap.innerHTML = imgs
       .map(
@@ -159,7 +141,7 @@ window.openProductModal = function (index) {
 
   const firstLineTitle = (prod.description || "").split(/\r?\n/)[0].trim();
   const waText = encodeURIComponent(
-    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I saw "${firstLineTitle}" on ${STORE_CONFIG.storeName}.\nPhoto: ${imgs[0] || ""}\nPlease share price and availability.`
+    `Assalamu Alaikum ${STORE_CONFIG.ownerName}, I saw "${firstLineTitle}" on ${STORE_CONFIG.storeName}.\nPhoto:${imgs[0] || ""}\nPlease share price and availability.`
   );
   waBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${waText}`;
 
@@ -181,6 +163,90 @@ function closeProductModal() {
   document.body.style.overflow = "";
 }
 
+// 4. Load "Our Work" Installation Gallery + Lightbox with Left/Right Slider
+let workPhotos = [];
+let currentWorkIndex = 0;
+
+async function loadOurWorkGallery() {
+  const grid = document.getElementById("work-gallery-grid");
+  if (!grid) return;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("our_work")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    workPhotos = data || [];
+
+    if (!workPhotos.length) {
+      grid.innerHTML = `<div class="work-loading">Installation photos coming soon. Visit us at Madwan Prang, Sonawari, Kashmir!</div>`;
+      return;
+    }
+
+    grid.innerHTML = workPhotos
+      .map(
+        (item, idx) => `
+        <button type="button" class="work-photo-card" onclick="openWorkLightbox(${idx})">
+          <img src="${item.image_url}" alt="Najar Glass House Window Work ${idx + 1}" loading="lazy" />
+        </button>
+      `
+      )
+      .join("");
+  } catch (err) {
+    console.error("Our work load error:", err);
+    grid.innerHTML = `<div class="work-loading">Unable to load work photos right now.</div>`;
+  }
+}
+
+window.openWorkLightbox = function (index) {
+  if (!workPhotos.length) return;
+  currentWorkIndex = index;
+  updateWorkLightboxView();
+
+  const lb = document.getElementById("work-lightbox");
+  lb.classList.add("open");
+  lb.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+};
+
+function updateWorkLightboxView() {
+  const imgEl = document.getElementById("work-lb-img");
+  const counterEl = document.getElementById("work-lb-counter");
+  const prevBtn = document.getElementById("work-lb-prev");
+  const nextBtn = document.getElementById("work-lb-next");
+
+  const currentItem = workPhotos[currentWorkIndex];
+  if (!currentItem) return;
+
+  imgEl.src = currentItem.image_url;
+  counterEl.textContent = `${currentWorkIndex + 1} /${workPhotos.length}`;
+
+  const showArrows = workPhotos.length > 1;
+  prevBtn.style.display = showArrows ? "grid" : "none";
+  nextBtn.style.display = showArrows ? "grid" : "none";
+}
+
+function showPrevWorkPhoto() {
+  if (!workPhotos.length) return;
+  currentWorkIndex = (currentWorkIndex - 1 + workPhotos.length) % workPhotos.length;
+  updateWorkLightboxView();
+}
+
+function showNextWorkPhoto() {
+  if (!workPhotos.length) return;
+  currentWorkIndex = (currentWorkIndex + 1) % workPhotos.length;
+  updateWorkLightboxView();
+}
+
+function closeWorkLightbox() {
+  const lb = document.getElementById("work-lightbox");
+  lb.classList.remove("open");
+  lb.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -192,9 +258,44 @@ function escapeHtml(str) {
 document.addEventListener("DOMContentLoaded", () => {
   initDrawerAndLinks();
   loadProductsFeed();
+  loadOurWorkGallery();
 
   const modalClose = document.getElementById("modal-close-btn");
   const modalBackdrop = document.getElementById("modal-backdrop");
   if (modalClose) modalClose.addEventListener("click", closeProductModal);
   if (modalBackdrop) modalBackdrop.addEventListener("click", closeProductModal);
+
+  // Lightbox controls (click, keyboard arrows, and mobile touch swipe)
+  const lbClose = document.getElementById("work-lb-close");
+  const lbBackdrop = document.getElementById("work-lb-backdrop");
+  const lbPrev = document.getElementById("work-lb-prev");
+  const lbNext = document.getElementById("work-lb-next");
+  const lbStage = document.querySelector(".work-lb-stage");
+
+  if (lbClose) lbClose.addEventListener("click", closeWorkLightbox);
+  if (lbBackdrop) lbBackdrop.addEventListener("click", closeWorkLightbox);
+  if (lbPrev) lbPrev.addEventListener("click", showPrevWorkPhoto);
+  if (lbNext) lbNext.addEventListener("click", showNextWorkPhoto);
+
+  document.addEventListener("keydown", (e) => {
+    const lb = document.getElementById("work-lightbox");
+    if (!lb || !lb.classList.contains("open")) return;
+    if (e.key === "ArrowLeft") showPrevWorkPhoto();
+    if (e.key === "ArrowRight") showNextWorkPhoto();
+    if (e.key === "Escape") closeWorkLightbox();
+  });
+
+  if (lbStage) {
+    let touchStartX = 0;
+    lbStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    lbStage.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) showPrevWorkPhoto();
+        else showNextWorkPhoto();
+      }
+    }, { passive: true });
+  }
 });

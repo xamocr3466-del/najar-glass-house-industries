@@ -1,4 +1,4 @@
-// admin.js — Najar Glass House Industries (Create, Edit & Delete Products)
+// admin.js — Najar Glass House Industries (Products + Unlimited "Our Work" Photos)
 
 let supabaseClient = null;
 const loginBox = document.getElementById("admin-login-box");
@@ -122,10 +122,33 @@ async function checkAdminAccess() {
   dashboard.style.display = "flex";
   userEmailLabel.textContent = `Signed in as ${email}`;
 
-  await loadAdminProducts();
+  await Promise.all([loadAdminProducts(), loadAdminWorkPhotos()]);
 }
 
-// 4. Image File Count Hint (1 to 5 Max)
+// Helper: Upload array of File objects to Supabase Storage
+async function uploadFilesToStorage(fileList, folderPrefix = "") {
+  const uploadedUrls = [];
+  for (let i = 0; i < fileList.length; i++) {
+    const file = fileList[i];
+    const ext = file.name.split(".").pop() || "jpg";
+    const fileName = `${folderPrefix}${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
+
+    const { error: uploadErr } = await supabaseClient.storage
+      .from("product-images")
+      .upload(fileName, file, { cacheControl: "3600", upsert: false });
+
+    if (uploadErr) throw uploadErr;
+
+    const { data: publicUrlData } = supabaseClient.storage
+      .from("product-images")
+      .getPublicUrl(fileName);
+
+    uploadedUrls.push(publicUrlData.publicUrl);
+  }
+  return uploadedUrls;
+}
+
+// 4. Product File Count Hint (1 to 5 Max)
 const imagesInput = document.getElementById("prod-images-input");
 const countHint = document.getElementById("image-count-hint");
 if (imagesInput) {
@@ -142,29 +165,6 @@ if (imagesInput) {
       countHint.textContent = "You can select up to 5 photos for this product.";
     }
   });
-}
-
-// Helper: Upload array of File objects to Supabase Storage
-async function uploadFilesToStorage(fileList) {
-  const uploadedUrls = [];
-  for (let i = 0; i < fileList.length; i++) {
-    const file = fileList[i];
-    const ext = file.name.split(".").pop() || "jpg";
-    const fileName = `${Date.now()}-${i}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
-
-    const { error: uploadErr } = await supabaseClient.storage
-      .from("product-images")
-      .upload(fileName, file, { cacheControl: "3600", upsert: false });
-
-    if (uploadErr) throw uploadErr;
-
-    const { data: publicUrlData } = supabaseClient.storage
-      .from("product-images")
-      .getPublicUrl(fileName);
-
-    uploadedUrls.push(publicUrlData.publicUrl);
-  }
-  return uploadedUrls;
 }
 
 // 5. Upload New Product (1 to 5 Images + Description Only)
@@ -399,6 +399,101 @@ window.deleteProduct = async function (id) {
     return;
   }
   await loadAdminProducts();
+};
+
+// 9. Unlimited "Our Work" Photo Upload & Management
+const workInput = document.getElementById("work-images-input");
+const workHint = document.getElementById("work-count-hint");
+
+if (workInput) {
+  workInput.addEventListener("change", () => {
+    const count = workInput.files ? workInput.files.length : 0;
+    if (count > 0) {
+      workHint.style.color = "#0d3b43";
+      workHint.textContent = `${count} work photo${count > 1 ? "s" : ""} selected (ready to upload).`;
+    } else {
+      workHint.style.color = "#4b6368";
+      workHint.textContent = "Upload photos of glass installed in customers' windows and homes. No limit on photo count.";
+    }
+  });
+}
+
+document.getElementById("work-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("add-work-btn");
+  const files = workInput.files;
+
+  if (!files || files.length < 1) {
+    alert("Please select at least 1 work photo to upload.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = `Uploading ${files.length} work photo${files.length > 1 ? "s" : ""}...`;
+
+  try {
+    const uploadedUrls = await uploadFilesToStorage(files, "work-");
+    const rows = uploadedUrls.map((url) => ({ image_url: url }));
+
+    const { error: insertErr } = await supabaseClient.from("our_work").insert(rows);
+    if (insertErr) throw insertErr;
+
+    document.getElementById("work-form").reset();
+    workHint.textContent = "Upload photos of glass installed in customers' windows and homes. No limit on photo count.";
+    await loadAdminWorkPhotos();
+  } catch (err) {
+    alert("Work upload failed: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Upload Work Photos";
+  }
+});
+
+async function loadAdminWorkPhotos() {
+  const container = document.getElementById("admin-work-list");
+  const totalCount = document.getElementById("work-total-count");
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("our_work")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = `<p style="color: #dc2626; font-size: 0.85rem;">Error loading work photos: ${error.message}</p>`;
+    return;
+  }
+
+  const list = data || [];
+  if (totalCount) totalCount.textContent = list.length;
+
+  if (!list.length) {
+    container.innerHTML = `<p style="color: var(--ink-muted); font-size: 0.9rem;">No work photos uploaded yet.</p>`;
+    return;
+  }
+
+  container.innerHTML = list
+    .map(
+      (item) => `
+      <div class="admin-work-item">
+        <img src="${item.image_url}" alt="Work photo" loading="lazy" />
+        <button type="button" class="btn-outline-danger" style="width: 100%; padding: 0.35rem; font-size: 0.78rem;" onclick="deleteWorkPhoto('${item.id}')">Remove</button>
+      </div>
+    `
+    )
+    .join("");
+}
+
+window.deleteWorkPhoto = async function (id) {
+  const confirmed = confirm("Remove this photo from Our Work?");
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.from("our_work").delete().eq("id", id);
+  if (error) {
+    alert("Could not remove work photo: " + error.message);
+    return;
+  }
+  await loadAdminWorkPhotos();
 };
 
 function escapeHtml(str) {

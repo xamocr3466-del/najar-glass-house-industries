@@ -172,7 +172,22 @@
     </div>
   </main>
 
-  <!-- Product Detail Modal / Small Page (1–5 Photos + Description + Enquire on WhatsApp) -->
+  <!-- Section 4: Green "Our Work" & Address Showcase -->
+  <section id="our-work" class="our-work-section">
+    <div class="our-work-inner">
+      <div class="our-work-header">
+        <span class="our-work-badge">📍 Madwan Prang, Sonawari, Kashmir</span>
+        <h2>Our Work</h2>
+        <p>Real window glazing, glass fitting, and mirror installations completed by Muzzamil Maqbool &amp; team. Tap any photo to view and slide through our work.</p>
+      </div>
+
+      <div id="work-gallery-grid" class="work-gallery-grid">
+        <div class="work-loading">Loading installation photos...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Detail Modal (1–5 Photos + Description + Enquire on WhatsApp) -->
   <div id="product-modal" class="product-modal" aria-hidden="true">
     <div id="modal-backdrop" class="modal-backdrop"></div>
     <div class="modal-card" role="dialog" aria-modal="true">
@@ -197,6 +212,20 @@
         </a>
       </div>
     </div>
+  </div>
+
+  <!-- "Our Work" Lightbox Slider Modal (Left & Right Slide Controls) -->
+  <div id="work-lightbox" class="work-lightbox" aria-hidden="true">
+    <div id="work-lb-backdrop" class="work-lb-backdrop"></div>
+    <button type="button" id="work-lb-close" class="work-lb-close" aria-label="Close work viewer">&times;</button>
+    <button type="button" id="work-lb-prev" class="work-lb-nav work-lb-prev" aria-label="Previous work photo">&#10094;</button>
+
+    <div class="work-lb-stage">
+      <img id="work-lb-img" src="" alt="Najar Glass House Installation Work" />
+      <div id="work-lb-counter" class="work-lb-counter">1 / 1</div>
+    </div>
+
+    <button type="button" id="work-lb-next" class="work-lb-nav work-lb-next" aria-label="Next work photo">&#10095;</button>
   </div>
 
   <script src="config.js"></script>
